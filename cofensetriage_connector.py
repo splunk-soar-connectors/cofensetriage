@@ -4,20 +4,21 @@
 # Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0.txt)
 #
 # Phantom App imports
-import phantom.app as phantom
-import phantom.rules as ph_rules
-from phantom.base_connector import BaseConnector
-from phantom.action_result import ActionResult
-from phantom.vault import Vault
-
-import requests
+import calendar
 import json
 import tempfile
-import default_timezones
-import dateutil.parser
-import calendar
-from bs4 import BeautifulSoup
 from datetime import timedelta
+
+import dateutil.parser
+import phantom.app as phantom
+import phantom.rules as ph_rules
+import requests
+from bs4 import BeautifulSoup
+from phantom.action_result import ActionResult
+from phantom.base_connector import BaseConnector
+from phantom.vault import Vault
+
+import default_timezones
 from cofensetriage_consts import *
 
 
@@ -30,7 +31,7 @@ class CofenseTriageConnector(BaseConnector):
     def __init__(self):
 
         # Call the BaseConnectors init first
-        super(CofenseTriageConnector, self).__init__()
+        super().__init__()
 
         self._state = None
         self._action_result = None
@@ -62,9 +63,9 @@ class CofenseTriageConnector(BaseConnector):
 
         try:
             if error_code in ERROR_CODE_MSG:
-                error_text = "Error Message: {0}".format(error_msg)
+                error_text = f"Error Message: {error_msg}"
             else:
-                error_text = "Error Code: {0}. Error Message: {1}".format(error_code, error_msg)
+                error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
             self.debug_print("Error occurred while parsing error message")
             error_text = PARSE_ERR_MSG
@@ -75,16 +76,14 @@ class CofenseTriageConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return "Please provide a valid integer value in the {}".format(key), None
+                    return f"Please provide a valid integer value in the {key}", None
 
                 parameter = int(parameter)
             except:
-                return "Please provide a valid integer value in the {}".format(key), None
+                return f"Please provide a valid integer value in the {key}", None
 
             if parameter < 0:
-                return "Please provide a valid non-negative integer value in the {}".format(
-                    key
-                ), None
+                return f"Please provide a valid non-negative integer value in the {key}", None
 
         return True, parameter
 
@@ -96,9 +95,7 @@ class CofenseTriageConnector(BaseConnector):
         return RetVal(
             action_result.set_status(
                 phantom.APP_ERROR,
-                "Status Code: {0}. Empty response and no information in the header".format(
-                    response.status_code
-                ),
+                f"Status Code: {response.status_code}. Empty response and no information in the header",
             ),
             None,
         )
@@ -117,13 +114,11 @@ class CofenseTriageConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-            message = "Status Code: {0}. Data from server:\n{1}\n".format(status_code, error_text)
+            message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
             message = message.replace("{", "{{").replace("}", "}}")
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            message = "Status Code: {0}. Error occurred while parsing the error details in the data from server. Error: {1}".format(
-                status_code, err
-            )
+            message = f"Status Code: {status_code}. Error occurred while parsing the error details in the data from server. Error: {err}"
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -136,7 +131,7 @@ class CofenseTriageConnector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, "Unable to parse JSON response. Error: {0}".format(err)
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err}"
                 ),
                 None,
             )
@@ -205,7 +200,7 @@ class CofenseTriageConnector(BaseConnector):
         if "api/" not in endpoint:
             url = "{0}/api/public/v1/{1}".format(self._base_url, endpoint.strip().strip("/"))
         else:
-            url = "{0}{1}".format(self._base_url, endpoint)
+            url = f"{self._base_url}{endpoint}"
 
         action_result.update_summary({"requests_url": url})
         action_result.update_summary({"requests_params": kwargs.get("params")})
@@ -216,7 +211,7 @@ class CofenseTriageConnector(BaseConnector):
             request_func = getattr(requests, method)
         except AttributeError:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, "Invalid method: {0}".format(method)),
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"),
                 resp_json,
             )
 
@@ -233,16 +228,14 @@ class CofenseTriageConnector(BaseConnector):
                     resp_json,
                 )
             return RetVal(
-                action_result.set_status(
-                    phantom.APP_ERROR, "Error Connecting to server. {0}".format(err)
-                ),
+                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. {err}"),
                 resp_json,
             )
         return self._process_response(r, action_result)
 
     def _handle_test_connectivity(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         endpoint = CONNECTION_TEST_ENDPOINT
@@ -347,7 +340,7 @@ class CofenseTriageConnector(BaseConnector):
             return "Error: labels data not in user_info", None
 
         if label not in self._user_info["labels"]:
-            return "Error: label not valid; entered value: {}".format(label), None
+            return f"Error: label not valid; entered value: {label}", None
 
         return True, label
 
@@ -370,7 +363,7 @@ class CofenseTriageConnector(BaseConnector):
             if tenant == str(x["name"]).lower() or tenant == str(x["id"]):
                 return True, x["name"]
 
-        return "Error: tenant not valid; entered value: {}".format(tenant), None
+        return f"Error: tenant not valid; entered value: {tenant}", None
 
     def _associate_container_ids(self, data=None, stats=None):
 
@@ -429,7 +422,7 @@ class CofenseTriageConnector(BaseConnector):
         if ret_val is not True and ret_val != "existing_artifact_id":
             return ret_val, None, None
         if ret_val == "existing_artifact_id":
-            self.save_progress("Notice: duplicated artifact; {}".format(artifact_id))
+            self.save_progress(f"Notice: duplicated artifact; {artifact_id}")
 
         summary = {
             "artifact_id": artifact_id,
@@ -474,14 +467,14 @@ class CofenseTriageConnector(BaseConnector):
             fileinfo = list(fileinfo)
         except:
             return (
-                "Error: Vault file error, newly vaulted file not found; {}".format(vault_id),
+                f"Error: Vault file error, newly vaulted file not found; {vault_id}",
                 None,
                 None,
             )
 
         if len(fileinfo) == 0:
             return (
-                "Error: Vault file error, newly vaulted file not found; {}".format(vault_id),
+                f"Error: Vault file error, newly vaulted file not found; {vault_id}",
                 None,
                 None,
             )
@@ -516,7 +509,7 @@ class CofenseTriageConnector(BaseConnector):
             if ret_val is not True and ret_val != "existing_artifact_id":
                 return ret_val, None, None
             if ret_val == "existing_artifact_id":
-                self.save_progress("Notice: duplicated artifact; {}".format(artifact_id))
+                self.save_progress(f"Notice: duplicated artifact; {artifact_id}")
 
             summary["artifact_id"] = artifact_id
             data["artifact_id"] = artifact_id
@@ -560,7 +553,7 @@ class CofenseTriageConnector(BaseConnector):
             container = {
                 "label": label,
                 "name": x.get("report_subject"),
-                "source_data_identifier": "report id {}".format(report_id),
+                "source_data_identifier": f"report id {report_id}",
                 "severity": severity,
                 "artifacts": artifacts,
             }
@@ -570,7 +563,7 @@ class CofenseTriageConnector(BaseConnector):
             cef = self._remap_cef(x, cef_mapping)
             artifacts += [
                 {
-                    "source_data_identifier": "report id {}".format(report_id),
+                    "source_data_identifier": f"report id {report_id}",
                     "name": "Report Artifact",
                     "cef": cef,
                 }
@@ -584,7 +577,7 @@ class CofenseTriageConnector(BaseConnector):
                         cef = self._remap_cef(cef={"url": y}, cef_mapping=cef_mapping)
                         artifacts += [
                             {
-                                "source_data_identifier": "report id {}".format(report_id),
+                                "source_data_identifier": f"report id {report_id}",
                                 "name": "Url Artifact",
                                 "cef": cef,
                             }
@@ -596,7 +589,7 @@ class CofenseTriageConnector(BaseConnector):
                         cef = self._remap_cef(cef={"tag": y}, cef_mapping=cef_mapping)
                         artifacts += [
                             {
-                                "source_data_identifier": "report id {}".format(report_id),
+                                "source_data_identifier": f"report id {report_id}",
                                 "name": "Tag Artifact",
                                 "cef": cef,
                             }
@@ -608,7 +601,7 @@ class CofenseTriageConnector(BaseConnector):
                         cef = self._remap_cef(cef=y, cef_mapping=cef_mapping)
                         artifacts += [
                             {
-                                "source_data_identifier": "report id {}".format(report_id),
+                                "source_data_identifier": f"report id {report_id}",
                                 "name": "Rule Artifact",
                                 "cef": cef,
                             }
@@ -620,7 +613,7 @@ class CofenseTriageConnector(BaseConnector):
                         cef = self._remap_cef(cef=y, cef_mapping=cef_mapping)
                         artifacts += [
                             {
-                                "source_data_identifier": "report id {}".format(report_id),
+                                "source_data_identifier": f"report id {report_id}",
                                 "name": "Attachment Artifact",
                                 "cef": cef,
                             }
@@ -710,8 +703,8 @@ class CofenseTriageConnector(BaseConnector):
             artifacts = []
             container = {
                 "label": label,
-                "name": "Threat Indicator ID {}".format(indicator_id),
-                "source_data_identifier": "threat indicator id {}".format(indicator_id),
+                "name": f"Threat Indicator ID {indicator_id}",
+                "source_data_identifier": f"threat indicator id {indicator_id}",
                 "severity": severity,
                 "artifacts": artifacts,
             }
@@ -721,7 +714,7 @@ class CofenseTriageConnector(BaseConnector):
             cef = self._remap_cef(x, cef_mapping)
             artifacts += [
                 {
-                    "source_data_identifier": "threat indicator id {}".format(indicator_id),
+                    "source_data_identifier": f"threat indicator id {indicator_id}",
                     "name": "Threat Indicator Artifact",
                     "cef": cef,
                 }
@@ -794,23 +787,20 @@ class CofenseTriageConnector(BaseConnector):
             return ret_val, None
 
         if per_page == 0:
-            return "Error: 'per_page' parameter must be greater than zero; entered value {}".format(
-                per_page
-            ), None
+            return (
+                f"Error: 'per_page' parameter must be greater than zero; entered value {per_page}",
+                None,
+            )
 
         if per_page > MAX_PER_PAGE:
             return (
-                "Error: 'per_page' parameter must be less than or equal to {}; entered value {}".format(
-                    MAX_PER_PAGE, per_page
-                ),
+                f"Error: 'per_page' parameter must be less than or equal to {MAX_PER_PAGE}; entered value {per_page}",
                 None,
             )
 
         if max_results == 0:
             return (
-                "Error: 'max_results' parameter must be greater than zero; entered value: {}".format(
-                    max_results
-                ),
+                f"Error: 'max_results' parameter must be greater than zero; entered value: {max_results}",
                 None,
             )
 
@@ -939,7 +929,7 @@ class CofenseTriageConnector(BaseConnector):
                         max_results,
                     )
                 )
-                self.save_progress("{} remaining".format(ratelimit))
+                self.save_progress(f"{ratelimit} remaining")
 
                 if downloaded_length >= max_results:
                     # we downloaded the maximum number of results we want, stop here
@@ -956,12 +946,10 @@ class CofenseTriageConnector(BaseConnector):
             "downloaded_pages": downloaded_pages,
         }
 
-    # flake8: noqa: C901
-
     def _handle_get_threat_indicators(self, param):
 
         if self.get_action_identifier() != "on_poll":
-            self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+            self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, direction = self._determine_value(
@@ -1105,7 +1093,7 @@ class CofenseTriageConnector(BaseConnector):
     def _handle_get_reports(self, param):
 
         if self.get_action_identifier() != "on_poll":
-            self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+            self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, direction = self._determine_value(
@@ -1255,7 +1243,7 @@ class CofenseTriageConnector(BaseConnector):
 
     def _handle_get_report(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         report_id = param["report_id"]
@@ -1279,8 +1267,8 @@ class CofenseTriageConnector(BaseConnector):
                 self.save_progress(e)
                 return action_result.set_status(phantom.APP_ERROR, e)
 
-        endpoint = "/reports/{0}".format(str(report_id))
-        self.save_progress("Retrieving report id {}".format(report_id))
+        endpoint = f"/reports/{report_id!s}"
+        self.save_progress(f"Retrieving report id {report_id}")
         ret_val, response = self._make_rest_call(endpoint, action_result)
 
         if phantom.is_fail(ret_val):
@@ -1288,7 +1276,7 @@ class CofenseTriageConnector(BaseConnector):
             return action_result.get_status()
 
         if len(response) == 0:
-            e = "Error: retrieved zero length response; report_id: {}".format(report_id)
+            e = f"Error: retrieved zero length response; report_id: {report_id}"
             self.save_progress(e)
             return action_result.set_status(phantom.APP_ERROR, e)
 
@@ -1312,7 +1300,7 @@ class CofenseTriageConnector(BaseConnector):
 
     def _handle_get_email(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         report_id = param["report_id"]
@@ -1320,8 +1308,8 @@ class CofenseTriageConnector(BaseConnector):
         if ret_val is not True:
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
-        endpoint = "/reports/{0}.txt".format(str(report_id))
-        self.save_progress("Downloading raw email of report id {}".format(report_id))
+        endpoint = f"/reports/{report_id!s}.txt"
+        self.save_progress(f"Downloading raw email of report id {report_id}")
         ret_val, response = self._make_rest_call(endpoint, action_result)
 
         if phantom.is_fail(ret_val):
@@ -1336,7 +1324,7 @@ class CofenseTriageConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
         filename = self._r.headers.get("Content-Disposition", "").split("filename=")[-1].strip('"')
-        source_data_identifier = "report id  {0}".format(str(report_id))
+        source_data_identifier = f"report id  {report_id!s}"
 
         if method == "artifact":
             ret_val, summary, data = self._save_email_artifact(
@@ -1366,7 +1354,7 @@ class CofenseTriageConnector(BaseConnector):
 
     def _handle_get_file(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         attachment_id = param["attachment_id"]
@@ -1374,8 +1362,8 @@ class CofenseTriageConnector(BaseConnector):
         if ret_val is not True:
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
-        endpoint = "/attachment/{0}".format(str(attachment_id))
-        self.save_progress("Downloading attachment id {}".format(attachment_id))
+        endpoint = f"/attachment/{attachment_id!s}"
+        self.save_progress(f"Downloading attachment id {attachment_id}")
         ret_val, response = self._make_rest_call(endpoint, action_result)
 
         if phantom.is_fail(ret_val):
@@ -1383,7 +1371,7 @@ class CofenseTriageConnector(BaseConnector):
             return action_result.get_status()
 
         filename = self._r.headers.get("Content-Disposition", "").split("filename=")[-1].strip('"')
-        source_data_identifier = "attachment_id {0}".format(str(attachment_id))
+        source_data_identifier = f"attachment_id {attachment_id!s}"
 
         ret_val, summary, data = self._vault_file(
             filename=filename,
@@ -1404,7 +1392,7 @@ class CofenseTriageConnector(BaseConnector):
 
     def _handle_get_reporters(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, direction = self._determine_value(
@@ -1485,7 +1473,7 @@ class CofenseTriageConnector(BaseConnector):
 
     def _handle_get_reporter(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         reporter_id = param["reporter_id"]
@@ -1493,8 +1481,8 @@ class CofenseTriageConnector(BaseConnector):
         if ret_val is not True:
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
-        endpoint = "/reporters/{0}".format(str(reporter_id))
-        self.save_progress("Retrieving reporter id {}".format(reporter_id))
+        endpoint = f"/reporters/{reporter_id!s}"
+        self.save_progress(f"Retrieving reporter id {reporter_id}")
         ret_val, response = self._make_rest_call(endpoint, action_result)
 
         if phantom.is_fail(ret_val):
@@ -1502,7 +1490,7 @@ class CofenseTriageConnector(BaseConnector):
             return action_result.get_status()
 
         if len(response) == 0:
-            e = "Error: retrieved zero length response; reporter_id: {}".format(reporter_id)
+            e = f"Error: retrieved zero length response; reporter_id: {reporter_id}"
             self.save_progress(e)
             return action_result.set_status(phantom.APP_ERROR, e)
 
@@ -1511,7 +1499,7 @@ class CofenseTriageConnector(BaseConnector):
 
     def _handle_run_query(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, method = self._determine_value(
@@ -1524,7 +1512,7 @@ class CofenseTriageConnector(BaseConnector):
         search = param["search_term"]
 
         endpoint = "/integration_search"
-        self.save_progress("Retrieving {}: {}".format(method, search))
+        self.save_progress(f"Retrieving {method}: {search}")
         ret_val, response = self._make_rest_call(endpoint, action_result, params={method: search})
 
         if phantom.is_fail(ret_val):
@@ -1552,7 +1540,7 @@ class CofenseTriageConnector(BaseConnector):
 
     def _handle_on_poll(self, param):
 
-        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
+        self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         self._action_result = None
         config = self.get_config()
 
@@ -1647,7 +1635,7 @@ class CofenseTriageConnector(BaseConnector):
             ret_val = self._handle_get_reports(action_param)
 
         else:
-            e = "Error: unimplemented ingestion type; {}".format(method)
+            e = f"Error: unimplemented ingestion type; {method}"
             self.save_progress(e)
             return self.add_action_result(ActionResult(dict(param))).set_status(
                 phantom.APP_ERROR, e
@@ -1724,7 +1712,7 @@ class CofenseTriageConnector(BaseConnector):
         self._base_url = config["base_url"].rstrip("/")
         self._api_email = config["api_email"]
         self._api_token = config["api_token"]
-        self._auth_string = "Token token={0}:{1}".format(self._api_email, self._api_token)
+        self._auth_string = f"Token token={self._api_email}:{self._api_token}"
         self._verify = config.get("verify_server_cert", False)
 
         self._user_info = None
@@ -1739,8 +1727,9 @@ class CofenseTriageConnector(BaseConnector):
 
 
 if __name__ == "__main__":
-    import pudb
     import argparse
+
+    import pudb
 
     pudb.set_trace()
 
