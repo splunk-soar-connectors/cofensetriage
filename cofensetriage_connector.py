@@ -18,8 +18,8 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 
+import cofensetriage_consts as consts
 import default_timezones
-from cofensetriage_consts import *
 
 
 class RetVal(tuple):
@@ -52,23 +52,23 @@ class CofenseTriageConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERROR_CODE_MSG
+                    error_code = consts.ERROR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = ERROR_CODE_MSG
-                error_msg = ERROR_MSG_UNAVAILABLE
+                error_code = consts.ERROR_CODE_MSG
+                error_msg = consts.ERROR_MSG_UNAVAILABLE
         except:
-            error_code = ERROR_CODE_MSG
-            error_msg = ERROR_MSG_UNAVAILABLE
+            error_code = consts.ERROR_CODE_MSG
+            error_msg = consts.ERROR_MSG_UNAVAILABLE
 
         try:
-            if error_code in ERROR_CODE_MSG:
+            if error_code in consts.ERROR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
             self.debug_print("Error occurred while parsing error message")
-            error_text = PARSE_ERR_MSG
+            error_text = consts.PARSE_ERR_MSG
 
         return error_text
 
@@ -238,7 +238,7 @@ class CofenseTriageConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        endpoint = CONNECTION_TEST_ENDPOINT
+        endpoint = consts.CONNECTION_TEST_ENDPOINT
         self.save_progress("Connecting to endpoint")
         ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=None)
 
@@ -444,7 +444,7 @@ class CofenseTriageConnector(BaseConnector):
                 mode="wb", dir=Vault.get_vault_tmp_dir(), delete=False
             )
         else:
-            tmp = tempfile.NamedTemporaryFile(mode="wb", dir=PHANTOM_VAULT_DIR, delete=False)
+            tmp = tempfile.NamedTemporaryFile(mode="wb", dir=consts.PHANTOM_VAULT_DIR, delete=False)
 
         tmp.write(content)
         tmp.close()
@@ -544,7 +544,7 @@ class CofenseTriageConnector(BaseConnector):
             report_id = str(x.get("id"))
 
             ret_val, severity = self._determine_value(
-                CATEGORY_ID_TO_SEVERITY, x.get("category_id"), "for mapping severity"
+                consts.CATEGORY_ID_TO_SEVERITY, x.get("category_id"), "for mapping severity"
             )
             if ret_val is not True:
                 severity = "low"
@@ -695,7 +695,7 @@ class CofenseTriageConnector(BaseConnector):
             indicator_id = str(x.get("id"))
 
             ret_val, severity = self._determine_value(
-                THREAT_LEVEL_TO_SEVERITY, x.get("threat_level"), "for mapping severity"
+                consts.THREAT_LEVEL_TO_SEVERITY, x.get("threat_level"), "for mapping severity"
             )
             if ret_val is not True:
                 severity = "low"
@@ -769,20 +769,20 @@ class CofenseTriageConnector(BaseConnector):
             page = 0
 
         if per_page == 0 or per_page is None:
-            per_page = MAX_PER_PAGE
+            per_page = consts.MAX_PER_PAGE
 
         # ensure all page/per_page comparisons are done int to int
 
-        ret_val, page = self._validate_integer(page, PAGE_KEY)
+        ret_val, page = self._validate_integer(page, consts.PAGE_KEY)
         if ret_val is not True:
             return ret_val, None
-        ret_val, per_page = self._validate_integer(per_page, PER_PAGE_KEY)
+        ret_val, per_page = self._validate_integer(per_page, consts.PER_PAGE_KEY)
         if ret_val is not True:
             return ret_val, None
-        ret_val, max_results = self._validate_integer(max_results, MAX_RESULTS_KEY)
+        ret_val, max_results = self._validate_integer(max_results, consts.MAX_RESULTS_KEY)
         if ret_val is not True:
             return ret_val, None
-        ret_val, match_priority = self._validate_integer(match_priority, MATCH_PRIORITY_KEY)
+        ret_val, match_priority = self._validate_integer(match_priority, consts.MATCH_PRIORITY_KEY)
         if ret_val is not True:
             return ret_val, None
 
@@ -792,9 +792,9 @@ class CofenseTriageConnector(BaseConnector):
                 None,
             )
 
-        if per_page > MAX_PER_PAGE:
+        if per_page > consts.MAX_PER_PAGE:
             return (
-                f"Error: 'per_page' parameter must be less than or equal to {MAX_PER_PAGE}; entered value {per_page}",
+                f"Error: 'per_page' parameter must be less than or equal to {consts.MAX_PER_PAGE}; entered value {per_page}",
                 None,
             )
 
@@ -876,7 +876,9 @@ class CofenseTriageConnector(BaseConnector):
             # not respond with the X-RateLimit-Remaining header.
             try:
                 ratelimit = int(
-                    self._r.headers.get("X-RateLimit-Remaining", DEFAULT_COFENSE_TRIAGE_RATE_LIMIT)
+                    self._r.headers.get(
+                        "X-RateLimit-Remaining", consts.DEFAULT_COFENSE_TRIAGE_RATE_LIMIT
+                    )
                 )
             except Exception as e:
                 err = self._get_error_message_from_exception(e)
@@ -912,7 +914,7 @@ class CofenseTriageConnector(BaseConnector):
                 try:
                     ratelimit = int(
                         self._r.headers.get(
-                            "X-RateLimit-Remaining", DEFAULT_COFENSE_TRIAGE_RATE_LIMIT
+                            "X-RateLimit-Remaining", consts.DEFAULT_COFENSE_TRIAGE_RATE_LIMIT
                         )
                     )
                 except Exception as e:
@@ -953,7 +955,10 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, direction = self._determine_value(
-            DATE_SORT_DIRECTION, param.get("date_sort"), "to date_sort parameter", return_none=True
+            consts.DATE_SORT_DIRECTION,
+            param.get("date_sort"),
+            "to date_sort parameter",
+            return_none=True,
         )
         if ret_val is not True:
             if self.get_action_identifier() != "on_poll":
@@ -967,7 +972,7 @@ class CofenseTriageConnector(BaseConnector):
             page_dir = "last_page first"
 
         ret_val, threat_type = self._determine_value(
-            THREAT_TYPE_VALUES, param.get("type"), "to type parameter"
+            consts.THREAT_TYPE_VALUES, param.get("type"), "to type parameter"
         )
         if ret_val is not True:
             if self.get_action_identifier() != "on_poll":
@@ -975,7 +980,7 @@ class CofenseTriageConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
         ret_val, level = self._determine_value(
-            THREAT_LEVEL_VALUES, param.get("level"), "to level parameter", return_none=True
+            consts.THREAT_LEVEL_VALUES, param.get("level"), "to level parameter", return_none=True
         )
         if ret_val is not True:
             if self.get_action_identifier() != "on_poll":
@@ -1097,7 +1102,10 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, direction = self._determine_value(
-            DATE_SORT_DIRECTION, param.get("date_sort"), "to date_sort parameter", return_none=True
+            consts.DATE_SORT_DIRECTION,
+            param.get("date_sort"),
+            "to date_sort parameter",
+            return_none=True,
         )
         if ret_val is not True:
             if self.get_action_identifier() != "on_poll":
@@ -1111,7 +1119,7 @@ class CofenseTriageConnector(BaseConnector):
             page_dir = "1st_page first"
 
         ret_val, endpoint = self._determine_value(
-            ENDPOINT_TYPE_VALUES, param["type"], "to type parameter"
+            consts.ENDPOINT_TYPE_VALUES, param["type"], "to type parameter"
         )
         if ret_val is not True:
             if self.get_action_identifier() != "on_poll":
@@ -1119,7 +1127,7 @@ class CofenseTriageConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
         ret_val, category_id = self._determine_value(
-            CATEGORY_ID_VALUES,
+            consts.CATEGORY_ID_VALUES,
             param.get("category_id"),
             "to category_id parameter",
             return_none=True,
@@ -1247,7 +1255,7 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         report_id = param["report_id"]
-        ret_val, report_id = self._validate_integer(report_id, REPORT_ID_KEY)
+        ret_val, report_id = self._validate_integer(report_id, consts.REPORT_ID_KEY)
         if ret_val is not True:
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
@@ -1304,7 +1312,7 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         report_id = param["report_id"]
-        ret_val, report_id = self._validate_integer(report_id, REPORT_ID_KEY)
+        ret_val, report_id = self._validate_integer(report_id, consts.REPORT_ID_KEY)
         if ret_val is not True:
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
@@ -1317,7 +1325,7 @@ class CofenseTriageConnector(BaseConnector):
             return action_result.get_status()
 
         ret_val, method = self._determine_value(
-            DOWNLOAD_METHOD_VALUES, param["download_method"], "for download_method parameter"
+            consts.DOWNLOAD_METHOD_VALUES, param["download_method"], "for download_method parameter"
         )
         if ret_val is not True:
             self.save_progress(ret_val)
@@ -1358,7 +1366,7 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         attachment_id = param["attachment_id"]
-        ret_val, attachment_id = self._validate_integer(attachment_id, ATTACHMENT_ID_KEY)
+        ret_val, attachment_id = self._validate_integer(attachment_id, consts.ATTACHMENT_ID_KEY)
         if ret_val is not True:
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
@@ -1396,7 +1404,10 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, direction = self._determine_value(
-            DATE_SORT_DIRECTION, param.get("date_sort"), "to date_sort parameter", return_none=True
+            consts.DATE_SORT_DIRECTION,
+            param.get("date_sort"),
+            "to date_sort parameter",
+            return_none=True,
         )
         if ret_val is not True:
             self.save_progress(ret_val)
@@ -1477,7 +1488,7 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         reporter_id = param["reporter_id"]
-        ret_val, reporter_id = self._validate_integer(reporter_id, REPORTER_ID_KEY)
+        ret_val, reporter_id = self._validate_integer(reporter_id, consts.REPORTER_ID_KEY)
         if ret_val is not True:
             return action_result.set_status(phantom.APP_ERROR, ret_val)
 
@@ -1503,7 +1514,7 @@ class CofenseTriageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         ret_val, method = self._determine_value(
-            RUN_QUERY_METHOD_VALUES, param["query_type"], "for query_type parameter"
+            consts.RUN_QUERY_METHOD_VALUES, param["query_type"], "for query_type parameter"
         )
         if ret_val is not True:
             self.save_progress(ret_val)
@@ -1545,7 +1556,7 @@ class CofenseTriageConnector(BaseConnector):
         config = self.get_config()
 
         ret_val, method = self._determine_value(
-            INGESTION_METHOD_VALUES,
+            consts.INGESTION_METHOD_VALUES,
             config.get("ingestion_method"),
             "for ingestion_method configuration",
         )
