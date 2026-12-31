@@ -141,7 +141,7 @@ class CofenseTriageConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {0} Data from server: {1}".format(
+        message = "Error from server. Status Code: {} Data from server: {}".format(
             r.status_code, r.text.replace("{", "{{").replace("}", "}}")
         )
 
@@ -180,10 +180,8 @@ class CofenseTriageConnector(BaseConnector):
             return self._process_empty_response(r, action_result)
 
         # everything else is actually an error at this point
-        message = (
-            "Can't process response from server. Status Code: {0} Data from server: {1}".format(
-                r.status_code, r.text.replace("{", "{{").replace("}", "}}")
-            )
+        message = "Can't process response from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -198,7 +196,7 @@ class CofenseTriageConnector(BaseConnector):
         # Create a URL to connect to
         # handle cases which is missing the api.
         if "api/" not in endpoint:
-            url = "{0}/api/public/v1/{1}".format(self._base_url, endpoint.strip().strip("/"))
+            url = "{}/api/public/v1/{}".format(self._base_url, endpoint.strip().strip("/"))
         else:
             url = f"{self._base_url}{endpoint}"
 
