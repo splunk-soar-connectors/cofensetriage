@@ -1,7 +1,7 @@
 # Cofense Triage
 
 Publisher: Splunk Community <br>
-Connector Version: 2.0.0 <br>
+Connector Version: 1.0.0 <br>
 Product Vendor: Cofense <br>
 Product Name: Triage <br>
 Minimum Product Version: 7.0.0
