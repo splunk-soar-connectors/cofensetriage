@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 2.0.0 <br>
 Product Vendor: Cofense <br>
 Product Name: Triage <br>
-Minimum Product Version: 4.9.39220
+Minimum Product Version: 7.0.0
 
 This app supports investigative actions that enable the security teams to analyze and respond to phishing faster
 
