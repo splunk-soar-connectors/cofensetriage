@@ -57,7 +57,7 @@ class CofenseTriageConnector(BaseConnector):
             else:
                 error_code = consts.ERROR_CODE_MSG
                 error_msg = consts.ERROR_MSG_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.ERROR_CODE_MSG
             error_msg = consts.ERROR_MSG_UNAVAILABLE
 
@@ -66,7 +66,7 @@ class CofenseTriageConnector(BaseConnector):
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
-        except:
+        except BaseException:
             self.debug_print("Error occurred while parsing error message")
             error_text = consts.PARSE_ERR_MSG
 
@@ -79,7 +79,7 @@ class CofenseTriageConnector(BaseConnector):
                     return f"Please provide a valid integer value in the {key}", None
 
                 parameter = int(parameter)
-            except:
+            except BaseException:
                 return f"Please provide a valid integer value in the {key}", None
 
             if parameter < 0:
@@ -300,7 +300,7 @@ class CofenseTriageConnector(BaseConnector):
                 "iso": utcdt.isoformat(),
                 "date": utcdt.strftime("%a %b %d %H:%M:%S %Y %Z %z"),
             }
-        except:
+        except BaseException:
             return (
                 "Error: invalid date/time string passed for parsing {}; entered value: {}".format(
                     category if category else "", datestring
@@ -314,7 +314,7 @@ class CofenseTriageConnector(BaseConnector):
         r = requests.get(url, verify=False)
         try:
             ret_val = r.json()
-        except:
+        except BaseException:
             ret_val = {"message": r.text}
 
         if int(r.status_code) != 200:
@@ -384,7 +384,7 @@ class CofenseTriageConnector(BaseConnector):
 
         try:
             ret_val = r.json()
-        except:
+        except BaseException:
             ret_val = {"message": r.text}
 
         existing_artifact_id = ret_val.get("existing_artifact_id", False)
@@ -452,7 +452,7 @@ class CofenseTriageConnector(BaseConnector):
             success, _, vault_id = ph_rules.vault_add(
                 file_location=tmp.name, container=self.get_container_id(), file_name=filename
             )
-        except:
+        except BaseException:
             return "Error: Unable to add the file to vault", None, None
 
         if not success:
@@ -463,7 +463,7 @@ class CofenseTriageConnector(BaseConnector):
                 vault_id=vault_id, container_id=self.get_container_id()
             )
             fileinfo = list(fileinfo)
-        except:
+        except BaseException:
             return (
                 f"Error: Vault file error, newly vaulted file not found; {vault_id}",
                 None,
@@ -530,7 +530,7 @@ class CofenseTriageConnector(BaseConnector):
         if cef_mapping:
             try:
                 cef_mapping = json.loads(cef_mapping)
-            except:
+            except BaseException:
                 pass
 
         if not isinstance(cef_mapping, dict) or len(cef_mapping) == 0:
@@ -681,7 +681,7 @@ class CofenseTriageConnector(BaseConnector):
         if cef_mapping:
             try:
                 cef_mapping = json.loads(cef_mapping)
-            except:
+            except BaseException:
                 pass
 
         if not isinstance(cef_mapping, dict) or len(cef_mapping) == 0:
@@ -852,7 +852,7 @@ class CofenseTriageConnector(BaseConnector):
                         ),
                         None,
                     )
-            except:
+            except BaseException:
                 return "Error: Actual per page is not an integer", None
             # figure out which pages to download and in what order
             try:
@@ -1537,7 +1537,7 @@ class CofenseTriageConnector(BaseConnector):
             decoded = None
             try:
                 decoded = json.loads(x.get("result", ""))
-            except:
+            except BaseException:
                 pass
 
             if decoded:
