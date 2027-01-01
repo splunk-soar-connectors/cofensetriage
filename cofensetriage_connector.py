@@ -1,4 +1,4 @@
-# File: cofensetriage_connector.py
+# This source file is cofensetriage_connector.py.
 # Copyright (c) 2020-2026 Splunk Inc.
 #
 # Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0.txt)
@@ -286,7 +286,6 @@ class CofenseTriageConnector(BaseConnector):
             return True, None
 
         # *** always default into utc if timezone is not specified ***
-        # default_time = dateutil.parser.parse("00:00Z").replace(tzinfo=dateutil.tz.tzlocal())
         default_time = dateutil.parser.parse("00:00Z")
         tzinfos = default_timezones.timezones()
         try:
